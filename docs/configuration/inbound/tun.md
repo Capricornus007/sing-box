@@ -269,18 +269,16 @@ How DNS is handled on the TUN interface.
 
 `hijack` adds the following on top of `native`:
 
-*On Linux*: without address rewriting, only DNS sent to non-local
-destinations can be intercepted. Traffic destined to addresses on the host's
-own interfaces (such as `127.0.0.53` or the host's LAN-side IP) is delivered
-through the kernel `local` routing table before any user rule applies, and
-`OUTPUT` NAT cannot redirect packets going through `lo`.
+*On Linux*: DNS sent by the host itself to addresses on its own interfaces
+(such as `127.0.0.53` or the host's LAN-side IP) is not hijacked.
 
-- Without `auto_redirect`, an `iproute2` rule makes port 53 skip the `main`
-  table's specific-route lookup, forcing DNS that would otherwise be
-  delivered through a directly-attached subnet through the TUN. Destination
-  addresses are not rewritten.
-- With `auto_redirect`, port 53 traffic is redirected directly to
-  [`dns_address`](#dns_address).
+- Without `auto_redirect`, port 53 traffic to directly-attached subnets is
+  also routed through the TUN. DNS sent by other devices to addresses on the
+  host's interfaces (such as LAN clients using the gateway's LAN-side IP as
+  their DNS server) is not hijacked.
+- With `auto_redirect`, port 53 traffic is redirected to
+  [`dns_address`](#dns_address), including DNS sent by other devices to
+  addresses on the host's interfaces.
 
 *On Windows with [`strict_route`](#strict_route)*: port 53 traffic going
 through interfaces other than the TUN is blocked.
