@@ -22,6 +22,13 @@ TUN 的 `stack` 参数已废弃，并将在 sing-box 1.17.0 中被移除。
 
 旧格式将在 sing-box 1.17.0 中被移除。
 
+#### 路由规则动作中的数字 `fallback_delay`
+
+路由规则动作中的数字格式 `fallback_delay` 已废弃，
+请使用持续时间字符串（如 `"300ms"`）代替。
+
+旧格式将在 sing-box 1.17.0 中被移除。
+
 ## 1.14.0
 
 #### 旧版远程规则集 `download_detour` 选项
