@@ -38,6 +38,13 @@ use a duration string (such as `"300ms"`) instead.
 
 Old format will be removed in sing-box 1.17.0.
 
+#### Numeric `fallback_delay` in route rule actions
+
+Numeric `fallback_delay` in route rule actions is deprecated,
+use a duration string (such as `"300ms"`) instead.
+
+Old format will be removed in sing-box 1.17.0.
+
 ## 1.14.0
 
 #### Legacy `download_detour` remote rule-set option
