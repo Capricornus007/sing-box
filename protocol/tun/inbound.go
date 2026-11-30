@@ -91,6 +91,10 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		}
 		deprecated.Report(ctx, deprecated.OptionTunStack)
 	}
+	stack := options.Stack
+	if !tun.WithGVisor && (stack == "gvisor" || stack == "mixed") {
+		stack = ""
+	}
 
 	address := options.Address
 	inet4Address := common.Filter(address, func(it netip.Prefix) bool {
@@ -148,7 +152,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 	}
 	var enableGSO bool
 	if C.IsLinux && !usePlatformInterface {
-		switch options.Stack {
+		switch stack {
 		case "", "go", "gvisor":
 			enableGSO = tunMTU < 49152
 		}
@@ -268,7 +272,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		udpMapping:           tun.NATMapping(options.UDPMapping),
 		udpFiltering:         tun.NATFiltering(options.UDPFiltering),
 		udpNATMax:            options.UDPNATMax,
-		stack:                options.Stack,
+		stack:                stack,
 		platformInterface:    platformInterface,
 		usePlatformInterface: usePlatformInterface,
 		platformOptions:      common.PtrValueOrDefault(options.Platform),
