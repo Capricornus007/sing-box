@@ -17,6 +17,13 @@ Remove the `stack` option to use it, see [Migration](/migration/#migrate-tun-sta
 The `gvisor` and `mixed` stacks require the `with_gvisor` [build tag](/installation/build-from-source/#build-tags),
 which is no longer included by default.
 
+#### Numeric `fallback_delay` in route rule actions
+
+Numeric `fallback_delay` in route rule actions is deprecated,
+use a duration string (such as `"300ms"`) instead.
+
+Old format will be removed in sing-box 1.17.0.
+
 ## 1.14.0
 
 #### Legacy `download_detour` remote rule-set option
