@@ -92,15 +92,33 @@ func writeAlloc(w io.Writer) error {
 }
 
 func writeHeapInternal(w io.Writer, defaultSampleType string) error {
-	var profile []memProfileRecord
-	n, _ := runtimeMemProfileInternal(nil, true)
+	// go tip（1.28）把 runtime.pprof_memProfileInternal 改成 linknamestd + 3 參數，
+	// 外部套件已 link 不到（linker 報 relocation target not defined）。改用官方
+	// 公開的 runtime.MemProfile（底層同一個 internal，只是 metricsOut=nil），
+	// 語意等價且不受 linknamestd 限制。
+	n, _ := runtime.MemProfile(nil, true)
+	var raw []runtime.MemProfileRecord
 	var ok bool
 	for {
-		profile = make([]memProfileRecord, n+50)
-		n, ok = runtimeMemProfileInternal(profile, true)
+		raw = make([]runtime.MemProfileRecord, n+50)
+		n, ok = runtime.MemProfile(raw, true)
 		if ok {
-			profile = profile[:n]
+			raw = raw[:n]
 			break
+		}
+	}
+	profile := make([]memProfileRecord, n)
+	for i, r := range raw {
+		stack := r.Stack0[:]
+		for len(stack) > 0 && stack[len(stack)-1] == 0 {
+			stack = stack[:len(stack)-1]
+		}
+		profile[i] = memProfileRecord{
+			AllocBytes:   r.AllocBytes,
+			FreeBytes:    r.FreeBytes,
+			AllocObjects: r.AllocObjects,
+			FreeObjects:  r.FreeObjects,
+			Stack:        stack,
 		}
 	}
 	return writeHeapProto(w, profile, int64(runtime.MemProfileRate), defaultSampleType)
