@@ -499,6 +499,7 @@ func (n *tailcatNode) onMeow(nodeKey key.NodePublic, discoKey key.DiscoPublic) b
 	n.sys.MagicSock.Get().SetNetworkMap(networkMap.SelfNode, networkMap.Peers)
 	if loaded {
 		n.sys.Engine.Get().SyncDevicePeer(nodeKey)
+		n.sys.Engine.Get().MarkDevicePeerForHandshake(nodeKey)
 	}
 	n.netstack.UpdateNetstackIPs(networkMap)
 	go n.advertiseEndpoints()
@@ -593,7 +594,7 @@ func (n *tailcatNode) loopMeow() {
 		case sessionID := <-n.meowResponses:
 			restarted := registered && serverSession != sessionID
 			if restarted {
-				n.sys.Engine.Get().SyncDevicePeer(n.serverPublicKey)
+				n.sys.Engine.Get().MarkDevicePeerForHandshake(n.serverPublicKey)
 				n.logger.Info("server reconnected")
 			}
 			serverSession = sessionID
