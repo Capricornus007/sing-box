@@ -52,33 +52,40 @@ func (a *tunDeviceAdapter) File() *os.File {
 	return nil
 }
 
-func (a *tunDeviceAdapter) Read(bufs [][]byte, sizes []int, offset int) (count int, err error) {
+func (a *tunDeviceAdapter) Read(slab []byte, packets []wgTun.ReadPacket) (count int, err error) {
+	if len(packets) == 0 {
+		return 0, nil
+	}
 	if a.linuxTUN != nil {
-		n, err := a.linuxTUN.BatchRead(bufs, offset-singTun.PacketOffset, sizes)
+		buffers := make([][]byte, len(packets))
+		sizes := make([]int, len(packets))
+		for i := range buffers {
+			buffers[i] = slab[wgTun.ReadPacketSpacing : len(slab)-wgTun.ReadPacketSpacing]
+		}
+		count, err = a.linuxTUN.BatchRead(buffers, 0, sizes)
 		if err == nil {
-			for i := range n {
-				a.debugPacket("read", bufs[i][offset:offset+sizes[i]])
+			for i := range count {
+				packets[i].Offset = wgTun.ReadPacketSpacing
+				packets[i].Size = sizes[i]
+				a.debugPacket("read", slab[wgTun.ReadPacketSpacing:wgTun.ReadPacketSpacing+sizes[i]])
 			}
 		}
-		return n, err
+		return count, err
 	}
-	if offset < singTun.PacketOffset {
-		return 0, io.ErrShortBuffer
-	}
-	readBuf := bufs[0][offset-singTun.PacketOffset:]
-	n, err := a.tun.Read(readBuf)
-	if err == nil {
-		if n < singTun.PacketOffset {
-			return 0, io.ErrUnexpectedEOF
+	n, err := a.tun.Read(slab[wgTun.ReadPacketSpacing : len(slab)-wgTun.ReadPacketSpacing])
+	if err != nil {
+		if errors.Is(err, singTun.ErrTooManySegments) {
+			err = wgTun.ErrTooManySegments
 		}
-		sizes[0] = n - singTun.PacketOffset
-		a.debugPacket("read", readBuf[singTun.PacketOffset:n])
-		return 1, nil
+		return 0, err
 	}
-	if errors.Is(err, singTun.ErrTooManySegments) {
-		err = wgTun.ErrTooManySegments
+	if n < singTun.PacketOffset {
+		return 0, io.ErrUnexpectedEOF
 	}
-	return 0, err
+	packets[0].Offset = wgTun.ReadPacketSpacing + singTun.PacketOffset
+	packets[0].Size = n - singTun.PacketOffset
+	a.debugPacket("read", slab[wgTun.ReadPacketSpacing+singTun.PacketOffset:wgTun.ReadPacketSpacing+n])
+	return 1, nil
 }
 
 func (a *tunDeviceAdapter) Write(bufs [][]byte, offset int) (count int, err error) {

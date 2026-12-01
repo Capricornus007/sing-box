@@ -215,17 +215,18 @@ func (c *CacheFile) start() error {
 			if E.IsMulti(err, bboltErrors.ErrInvalid, bboltErrors.ErrChecksum, bboltErrors.ErrVersionMismatch) {
 				rmErr := filemanager.Remove(c.ctx, c.path)
 				if rmErr != nil {
-					return err
+					return E.Errors(err, E.Cause(rmErr, "reset database"))
 				}
 			}
-			db.Close()
-		} else if errors.Is(err, bboltErrors.ErrTimeout) {
-			continue
-		} else if !E.IsMulti(err, bboltErrors.ErrInvalid, bboltErrors.ErrChecksum, bboltErrors.ErrVersionMismatch) {
 			time.Sleep(100 * time.Millisecond)
 			continue
 		}
+		err = checkDatabase(db)
+		if err == nil {
+			break
+		}
 		c.logger.Error("database corrupted: ", err, ": resetting")
+		db.Close()
 		rmErr := filemanager.Remove(c.ctx, c.path)
 		if rmErr != nil {
 			return E.Errors(err, E.Cause(rmErr, "reset database"))
