@@ -116,11 +116,11 @@ func (i *TailcatInbound) UserPublicKeys() []key.NodePublic {
 	return slices.Collect(maps.Keys(i.users))
 }
 
-func (i *TailcatInbound) References() []string {
+func (i *TailcatInbound) References() ([]string, []string) {
 	if i.detour == "" {
-		return nil
+		return nil, nil
 	}
-	return []string{i.detour}
+	return []string{i.detour}, nil
 }
 
 func (i *TailcatInbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
