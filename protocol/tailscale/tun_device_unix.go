@@ -59,15 +59,19 @@ func (a *tunDeviceAdapter) Read(slab []byte, packets []wgTun.ReadPacket) (count 
 	if a.linuxTUN != nil {
 		buffers := make([][]byte, len(packets))
 		sizes := make([]int, len(packets))
+		start := wgTun.ReadPacketSpacing
 		for i := range buffers {
-			buffers[i] = slab[wgTun.ReadPacketSpacing : len(slab)-wgTun.ReadPacketSpacing]
+			buffers[i] = slab[start : len(slab)-wgTun.ReadPacketSpacing]
+			start += wgTun.ReadPacketSpacing
 		}
 		count, err = a.linuxTUN.BatchRead(buffers, 0, sizes)
 		if err == nil {
+			start = wgTun.ReadPacketSpacing
 			for i := range count {
-				packets[i].Offset = wgTun.ReadPacketSpacing
+				packets[i].Offset = start
 				packets[i].Size = sizes[i]
-				a.debugPacket("read", slab[wgTun.ReadPacketSpacing:wgTun.ReadPacketSpacing+sizes[i]])
+				a.debugPacket("read", slab[start:start+sizes[i]])
+				start += sizes[i] + wgTun.ReadPacketSpacing
 			}
 		}
 		return count, err
