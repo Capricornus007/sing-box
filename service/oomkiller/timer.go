@@ -110,6 +110,8 @@ type timerState struct {
 	pendingPressureBaseline bool
 	pressureBaseline        memorySample
 	pressureBaselineTime    time.Time
+	hasReset                bool
+	bestSinceReset          memorySample
 }
 
 type adaptiveTimer struct {
@@ -198,6 +200,10 @@ func (t *adaptiveTimer) poll() {
 	}
 	previousState := t.state
 	t.state = t.nextState(sample)
+	if t.hasReset {
+		t.bestSinceReset.usage = min(t.bestSinceReset.usage, sample.usage)
+		t.bestSinceReset.available = max(t.bestSinceReset.available, sample.available)
+	}
 	if t.state == pressureStateNormal {
 		t.forceMinInterval = false
 		if !t.pressureBaselineTime.IsZero() && time.Since(t.pressureBaselineTime) > t.maxInterval {
@@ -222,6 +228,10 @@ func (t *adaptiveTimer) poll() {
 				t.state = pressureStateTriggered
 			}
 		}
+	}
+	if triggered {
+		t.hasReset = true
+		t.bestSinceReset = sample
 	}
 	state := t.state
 	t.access.Unlock()
@@ -354,7 +364,7 @@ func (s pressureState) memoryPressure() tun.MemoryPressure {
 func (t *adaptiveTimer) nextState(sample memorySample) pressureState {
 	switch t.policyMode {
 	case policyModeMemoryLimit, policyModeNetworkExtension:
-		return nextPressureState(t.state,
+		return nextPressureState(
 			sample.usage >= t.limitThresholds.trigger,
 			sample.usage >= t.limitThresholds.armed,
 		)
@@ -363,7 +373,7 @@ func (t *adaptiveTimer) nextState(sample memorySample) pressureState {
 			return pressureStateNormal
 		}
 		thresholds := t.availableThresholds(sample)
-		return nextPressureState(t.state,
+		return nextPressureState(
 			sample.available <= thresholds.trigger,
 			sample.available <= thresholds.armed,
 		)
@@ -433,13 +443,7 @@ func (t *adaptiveTimer) logDetails(sample memorySample) string {
 	return ""
 }
 
-func nextPressureState(current pressureState, shouldTrigger, shouldArm bool) pressureState {
-	if current == pressureStateTriggered {
-		if shouldArm {
-			return pressureStateTriggered
-		}
-		return pressureStateNormal
-	}
+func nextPressureState(shouldTrigger, shouldArm bool) pressureState {
 	if shouldTrigger {
 		return pressureStateTriggered
 	}
