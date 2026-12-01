@@ -116,6 +116,8 @@ func (c *http3ClientImpl) openStream(ctx context.Context, request *http.Request)
 		}
 		return nil, nil, E.Cause1(ErrHTTP3Unavailable, err)
 	}
+	ctx, cancel := context.WithTimeout(ctx, C.TCPTimeout)
+	defer cancel()
 	stop := context.AfterFunc(ctx, func() {
 		stream.CancelRead(0)
 		stream.CancelWrite(0)
