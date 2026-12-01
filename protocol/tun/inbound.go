@@ -711,9 +711,11 @@ type autoRedirectHandler Inbound
 func (t *autoRedirectHandler) JudgeFlow(network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
 	return (*Inbound)(t).JudgeFlow(network, source, destination, firstPacket)
 }
+
 func (t *autoRedirectHandler) NewDNSPacket(payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
 	(*Inbound)(t).NewDNSPacket(payload, source, t.redirectDNSDestination(source, destination), writer)
 }
+
 func (t *autoRedirectHandler) NewPacketConnectionEx(ctx context.Context, conn N.PacketConn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
 	destination = t.redirectDNSDestination(source, destination)
 	(*Inbound)(t).NewPacketConnectionEx(ctx, conn, source, destination, onClose)

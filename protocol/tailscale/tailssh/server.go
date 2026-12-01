@@ -30,6 +30,7 @@ import (
 	"github.com/sagernet/sing/service/filemanager"
 	tsDNS "github.com/sagernet/tailscale/net/dns"
 	"github.com/sagernet/tailscale/tailcfg"
+	"github.com/sagernet/tailscale/tailcfg/nodecap"
 	"github.com/sagernet/tailscale/tsnet"
 	"github.com/sagernet/tailscale/wgengine/router"
 	"github.com/sagernet/tailscale/wgengine/wgcfg"
@@ -847,7 +848,7 @@ func (s *Server) buildEnvironment(session gliderssh.Session, connInfo *sshConnIn
 	acceptEnv := connInfo.acceptEnv
 	if len(acceptEnv) > 0 {
 		netMap := s.tsnetServer.ExportLocalBackend().NetMapNoPeers()
-		if netMap == nil || !netMap.HasCap(tailcfg.NodeAttrSSHEnvironmentVariables) {
+		if netMap == nil || !netMap.HasCap(nodecap.SSHEnvironmentVariables) {
 			acceptEnv = nil
 		}
 	}

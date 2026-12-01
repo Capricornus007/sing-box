@@ -121,6 +121,7 @@ func (h *autoRedirectServiceHandler) JudgeFlow(network uint8, source netip.AddrP
 func (h *autoRedirectServiceHandler) NewConnectionEx(ctx context.Context, conn net.Conn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
 	_ = conn.Close()
 }
+
 func (h *autoRedirectServiceHandler) NewDNSPacket(payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
 }
 
