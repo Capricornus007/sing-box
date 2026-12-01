@@ -24,6 +24,35 @@ import (
 
 var errInsecureUnused = E.New("tls: insecure unused")
 
+// setRejectUnknownSNI rejects handshakes whose SNI does not match the served
+// certificate (anti-probing). Upstream hawkff/dev-reject-handshake; ported
+// without changing fork's certificate provider / kTLS paths.
+func setRejectUnknownSNI(tlsConfig *tls.Config) {
+	getCertificate := tlsConfig.GetCertificate
+	if getCertificate == nil {
+		return
+	}
+	tlsConfig.GetCertificate = func(info *tls.ClientHelloInfo) (*tls.Certificate, error) {
+		cert, err := getCertificate(info)
+		if err != nil {
+			return nil, err
+		}
+		if info.ServerName != "" && info.ServerName == tlsConfig.ServerName {
+			return cert, nil
+		}
+		if cert.Leaf == nil {
+			cert.Leaf, err = x509.ParseCertificate(cert.Certificate[0])
+			if err != nil {
+				return nil, err
+			}
+		}
+		if err = cert.Leaf.VerifyHostname(info.ServerName); err != nil {
+			return nil, E.Cause(err, "cert is not valid for SNI")
+		}
+		return cert, nil
+	}
+}
+
 type managedCertificateProvider interface {
 	adapter.CertificateProvider
 	adapter.SimpleLifecycle
@@ -517,6 +546,10 @@ func NewSTDServer(ctx context.Context, logger log.ContextLogger, options option.
 		clientCertificatePath: options.ClientCertificatePath,
 		keyPath:               options.KeyPath,
 		echKeyPath:            echKeyPath,
+	}
+
+	if options.RejectUnknownSNI {
+		setRejectUnknownSNI(tlsConfig)
 	}
 	serverConfig.config.GetConfigForClient = func(info *tls.ClientHelloInfo) (*tls.Config, error) {
 		serverConfig.access.RLock()
