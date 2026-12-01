@@ -50,6 +50,7 @@ type Inbound struct {
 	dnsHijackAddress        []netip.Addr
 	dnsHijackByPort         bool
 	stack                   string
+	redirectDNSAddress      netip.Addr
 	tunIf                   tun.Tun
 	tunStack                tun.Stack
 	platformInterface       adapter.PlatformInterface
@@ -59,6 +60,7 @@ type Inbound struct {
 	usePlatformAutoRedirect bool
 	disableNFTables         bool
 	autoRedirect            tun.AutoRedirect
+	routeAddress            *netipx.IPSet
 	routeRuleSet            []adapter.RuleSet
 	routeExcludeRuleSet     []adapter.RuleSet
 	routeAddressSetAccess   sync.RWMutex
@@ -97,6 +99,19 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 	})
 
 	routeAddress := options.RouteAddress
+	var preMatchRouteAddress *netipx.IPSet
+	if options.AutoRedirect && len(options.RouteAddressSet) > 0 && len(routeAddress) > 0 {
+		var builder netipx.IPSetBuilder
+		for _, prefix := range routeAddress {
+			builder.AddPrefix(prefix)
+		}
+		var err error
+		preMatchRouteAddress, err = builder.IPSet()
+		if err != nil {
+			return nil, E.Cause(err, "build route_address")
+		}
+		routeAddress = nil
+	}
 	inet4RouteAddress := common.Filter(routeAddress, func(it netip.Prefix) bool {
 		return it.Addr().Is4()
 	})
@@ -255,6 +270,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		platformInterface:    platformInterface,
 		usePlatformInterface: usePlatformInterface,
 		platformOptions:      common.PtrValueOrDefault(options.Platform),
+		routeAddress:         preMatchRouteAddress,
 	}
 	for _, routeAddressSet := range options.RouteAddressSet {
 		ruleSet, loaded := router.RuleSet(routeAddressSet)
@@ -282,7 +298,13 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		inbound.usePlatformAutoRedirect = platformInterface != nil && platformInterface.UsePlatformAutoRedirect()
 		inbound.disableNFTables = parseErr == nil && disableNFTables
 		inbound.tunOptions.AutoRedirectMarkMode = true
-		inbound.dnsHijackByPort = inbound.tunOptions.DNSModeOrDefault() == tun.DNSModeHijack
+		inbound.dnsHijackByPort = inbound.tunOptions.DNSModeOrDefault() == tun.DNSModeHijack && len(options.DNSAddress) == 0
+		if inbound.tunOptions.DNSModeOrDefault() == tun.DNSModeHijack && len(options.DNSAddress) > 0 {
+			inet6DNSAddress, _ := inbound.tunOptions.Inet6DNSAddress()
+			if len(inet6DNSAddress) > 0 {
+				inbound.redirectDNSAddress = inet6DNSAddress[0]
+			}
+		}
 		if !inbound.usePlatformAutoRedirect && options.NetNs == "" {
 			err = networkManager.RegisterAutoRedirectOutputMark(inbound.tunOptions.AutoRedirectOutputMarkOrDefault())
 			if err != nil {
@@ -422,10 +444,7 @@ func (t *Inbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 				routeExcludeAddressSet = append(routeExcludeAddressSet, ipSets...)
 			}
 			if t.autoRedirect != nil {
-				t.routeAddressSetAccess.Lock()
-				t.routeAddressSet = routeAddressSet
-				t.routeExcludeAddressSet = routeExcludeAddressSet
-				t.routeAddressSetAccess.Unlock()
+				t.storeRouteAddressSet(routeAddressSet, routeExcludeAddressSet)
 				for _, routeRuleSet := range t.routeRuleSet {
 					callback := routeRuleSet.RegisterCallback(t.updateRouteAddressSet)
 					scope.Add(func() error {
@@ -546,13 +565,21 @@ func (t *Inbound) Start(stage adapter.StartStage, scope *adapter.Scope) error {
 	return nil
 }
 
-func (t *Inbound) updateRouteAddressSet(it adapter.RuleSet) {
-	routeAddressSet := common.FlatMap(t.routeRuleSet, adapter.RuleSet.ExtractIPSet)
-	routeExcludeAddressSet := common.FlatMap(t.routeExcludeRuleSet, adapter.RuleSet.ExtractIPSet)
+func (t *Inbound) storeRouteAddressSet(routeAddressSet []*netipx.IPSet, routeExcludeAddressSet []*netipx.IPSet) {
+	if t.routeAddress != nil {
+		routeAddressSet = append(routeAddressSet, t.routeAddress)
+	}
 	t.routeAddressSetAccess.Lock()
 	t.routeAddressSet = routeAddressSet
 	t.routeExcludeAddressSet = routeExcludeAddressSet
 	t.routeAddressSetAccess.Unlock()
+}
+
+func (t *Inbound) updateRouteAddressSet(it adapter.RuleSet) {
+	routeAddressSet := common.FlatMap(t.routeRuleSet, adapter.RuleSet.ExtractIPSet)
+	routeExcludeAddressSet := common.FlatMap(t.routeExcludeRuleSet, adapter.RuleSet.ExtractIPSet)
+	t.storeRouteAddressSet(routeAddressSet, routeExcludeAddressSet)
+
 	err := t.autoRedirect.UpdateRouteAddressSet()
 	if err != nil {
 		t.logger.Error("update route address set: ", err)
@@ -684,6 +711,20 @@ type autoRedirectHandler Inbound
 func (t *autoRedirectHandler) JudgeFlow(network uint8, source netip.AddrPort, destination netip.AddrPort, firstPacket []byte) tun.FlowVerdict {
 	return (*Inbound)(t).JudgeFlow(network, source, destination, firstPacket)
 }
+func (t *autoRedirectHandler) NewDNSPacket(payload []byte, source M.Socksaddr, destination M.Socksaddr, writer N.PacketWriter) {
+	(*Inbound)(t).NewDNSPacket(payload, source, t.redirectDNSDestination(source, destination), writer)
+}
+func (t *autoRedirectHandler) NewPacketConnectionEx(ctx context.Context, conn N.PacketConn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
+	destination = t.redirectDNSDestination(source, destination)
+	(*Inbound)(t).NewPacketConnectionEx(ctx, conn, source, destination, onClose)
+}
+
+func (t *autoRedirectHandler) redirectDNSDestination(source M.Socksaddr, destination M.Socksaddr) M.Socksaddr {
+	if t.redirectDNSAddress.IsValid() && destination.Port == 53 && source.Addr.Is6() && source.Addr.IsLinkLocalUnicast() {
+		return M.SocksaddrFrom(t.redirectDNSAddress, 53)
+	}
+	return destination
+}
 
 func (t *autoRedirectHandler) NewConnectionEx(ctx context.Context, conn net.Conn, source M.Socksaddr, destination M.Socksaddr, onClose N.CloseHandlerFunc) {
 	ctx = log.ContextWithNewID(ctx)
@@ -691,8 +732,8 @@ func (t *autoRedirectHandler) NewConnectionEx(ctx context.Context, conn net.Conn
 	metadata.Inbound = t.tag
 	metadata.InboundType = C.TypeTun
 	metadata.Source = source
-	metadata.Destination = destination
-	if (*Inbound)(t).isDNSHijackDestination(destination) {
+	metadata.Destination = t.redirectDNSDestination(source, destination)
+	if (*Inbound)(t).isDNSHijackDestination(metadata.Destination) {
 		metadata.Protocol = C.ProtocolDNS
 	}
 	if metadata.Protocol == C.ProtocolDNS {

@@ -23,7 +23,7 @@ require (
 	github.com/go-chi/render v1.0.3
 	github.com/goccy/go-json v0.11.2
 	github.com/godbus/dbus/v5 v5.2.4
-	github.com/gofrs/uuid/v5 v5.5.1
+	github.com/gofrs/uuid/v5 v5.5.2-0.20261102160301-e77e0425f797
 	github.com/insomniacslk/dhcp v0.0.0-20261014062924-c6bb46ad3f3a
 	github.com/jsimonetti/rtnetlink v1.4.2
 	github.com/keybase/go-keychain v0.0.1
@@ -37,7 +37,7 @@ require (
 	github.com/mattn/go-runewidth v0.0.31
 	github.com/mdlayher/netlink v1.11.2
 	github.com/metacubex/mihomo v1.19.33
-	github.com/metacubex/utls v1.8.8
+	github.com/metacubex/utls v1.9.0-alpha.1
 	github.com/mholt/acmez/v3 v3.1.7
 	github.com/miekg/dns v1.1.73
 	github.com/openai/openai-go/v3 v3.85.1
@@ -52,31 +52,31 @@ require (
 	github.com/sagernet/gliderssh v0.3.4-0.20261023092853-e0cad6d28647
 	github.com/sagernet/gomobile v0.1.13
 	github.com/sagernet/gvisor v0.0.0-20260727.0-sing-box-mod.1
-	github.com/sagernet/netlink v0.0.0-20260919000536-5d76abd97cf7
-	github.com/sagernet/nftables v0.3.0-mod.4
-	github.com/sagernet/quic-go v0.61.0-sing-box-mod.12
-	github.com/sagernet/sing v0.9.7-0.20261023115510-03a6cce64bf7
+	github.com/sagernet/netlink v0.0.0-20261125120807-b006b90aa077
+	github.com/sagernet/nftables v0.3.0-mod.4.0.20261114074246-0b310c3e010b
+	github.com/sagernet/quic-go v0.66.0-sing-box-mod.1
+	github.com/sagernet/sing v0.9.7-0.20261127131308-bbcd8ecc42a3
 	github.com/sagernet/sing-anytls v0.0.0-20260928104022-580984e4d8cb
 	github.com/sagernet/sing-cloudflared v0.1.4-0.20261021152903-2d40d788fcf6
-	github.com/sagernet/sing-mux v0.3.10-0.20260929204512-caf09fe32475
+	github.com/sagernet/sing-mux v0.3.10-0.20261125130604-1dd833b8fc3a
 	github.com/sagernet/sing-openconnect v0.1.1-0.20261103032912-5c7f7059d8c4
 	github.com/sagernet/sing-openvpn v0.1.1-0.20261020061844-7d24ecd92837
-	github.com/sagernet/sing-quic v0.7.2-0.20261020082049-7e0a5869a5f4
+	github.com/sagernet/sing-quic v0.7.2-0.20261126024618-27f15a98d9c9
 	github.com/sagernet/sing-shadowsocks v0.2.9-0.20260929204512-65740e0f0e3e
 	github.com/sagernet/sing-shadowsocks2 v0.2.2-0.20260929152114-a69d1086332b
 	github.com/sagernet/sing-shadowtls v0.2.2-0.20260928201441-a9c0127d5c99
-	github.com/sagernet/sing-snell v0.0.0-20260904135315-bc5a12ac736f
-	github.com/sagernet/sing-tun v0.9.7-0.20261103032840-7ac0256fa09d
+	github.com/sagernet/sing-snell v0.0.0-20261125120456-6dfe590430a8
+	github.com/sagernet/sing-tun v0.9.7-0.20261126024559-1a13df1ac21f
 	github.com/sagernet/sing-usbip v0.0.0-20260817040617-28bd42667eca
-	github.com/sagernet/sing-vmess v0.2.9-0.20261019223527-a0c58542bd9d
+	github.com/sagernet/sing-vmess v0.2.9-0.20261124075649-4acc92a6f6c6
 	github.com/sagernet/smux v1.5.50-sing-box-mod.1
-	github.com/sagernet/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261028024127-670967df7dbf
-	github.com/sagernet/wireguard-go v0.0.8-0.20261022215849-fdf0ad046586
+	github.com/sagernet/tailscale v1.106.1-sing-box-1.15-mod.1
+	github.com/sagernet/wireguard-go v0.0.8-0.20261126003404-5825d8004736
 	github.com/sagernet/ws v0.0.0-20231204124109-acfe8907c854
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
 	github.com/tailscale/go-winio v0.0.0-20231025203758-c4f33415bf55
-	github.com/vishvananda/netns v0.0.5
+	github.com/vishvananda/netns v0.0.6-0.20260520201028-9d2a6ea1cbf3
 	github.com/wasilibs/go-re2 v1.13.0
 	go.uber.org/zap v1.28.0
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
@@ -125,6 +125,7 @@ require (
 	github.com/fxamacker/cbor/v2 v2.9.6 // indirect
 	github.com/gaissmai/bart v0.30.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
+	github.com/go-json-experiment/json v1.27.2 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
@@ -138,7 +139,7 @@ require (
 	github.com/google/go-querystring v1.2.0 // indirect
 	github.com/google/nftables v0.3.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
-	github.com/hashicorp/yamux v0.1.2 // indirect
+	github.com/hashicorp/yamux v0.1.3-0.20261012062701-98ba9c9ac60f // indirect
 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
 	github.com/huin/goupnp v1.3.0 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
@@ -231,28 +232,28 @@ require (
 	zombiezen.com/go/capnproto2 v2.18.2+incompatible // indirect
 )
 
-replace github.com/amnezia-vpn/amneziawg-go/v3 => github.com/Capricornus007/amneziawg-go/v3 v3.1.20261008-mod.5
+replace github.com/amnezia-vpn/amneziawg-go/v3 => github.com/Capricornus007/amneziawg-go/v3 v3.1.20261008-mod.5.0.20261201040409-f7f010278373
 
-replace github.com/sagernet/sing => github.com/Capricornus007/sing v0.9.5-0.20261023032553-61708a50b695
+replace github.com/sagernet/sing => github.com/Capricornus007/sing v0.9.5-0.20261201110200-cb399f4820bf
 
-replace github.com/sagernet/sing-snell => github.com/Capricornus007/sing-snell v0.0.0-20261023034450-2a45f12a2599
+replace github.com/sagernet/sing-snell => github.com/Capricornus007/sing-snell v0.0.0-20261201113614-a49c954db5b8
 
-replace github.com/sagernet/sing-tun => github.com/Capricornus007/sing-tun v0.9.6-sing-box-fork.0.20261103042502
+replace github.com/sagernet/sing-tun => github.com/Capricornus007/sing-tun v0.9.7-0.20261201173505-10f190193c77
 
-replace github.com/sagernet/quic-go => github.com/Capricornus007/quic-go v0.61.0-sing-box-mod.9.0.20261023034407-c7b0124a13f8
+replace github.com/sagernet/quic-go => github.com/Capricornus007/quic-go v0.61.0-sing-box-mod.9.0.20261201042754-39537a1897e6
 
-replace github.com/sagernet/sing-quic => github.com/Capricornus007/sing-quic v0.7.0-beta.2.0.20261023050252-3f72bc0d75eb
+replace github.com/sagernet/sing-quic => github.com/Capricornus007/sing-quic v0.7.1-0.20261201110240-d101fd655fda
 
-replace github.com/sagernet/sing-mux => github.com/Capricornus007/sing-mux v0.3.7-0.20261023034436-b5ac5e2ea4b4
+replace github.com/sagernet/sing-mux => github.com/Capricornus007/sing-mux v0.3.7-0.20261201113555-9a452aa71dcb
 
-replace github.com/sagernet/tailscale => github.com/Capricornus007/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261023034533-b3c1784682e2
+replace github.com/sagernet/tailscale => github.com/Capricornus007/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261201110500-7165de687d6b
 
-replace github.com/sagernet/sing-vmess => github.com/Capricornus007/sing-vmess v0.2.8-mod.1-nb4a.0.20261023034519-134c8fa39a32
+replace github.com/sagernet/sing-vmess => github.com/Capricornus007/sing-vmess v0.2.9-0.20261201110220-7c66b60db535
 
-replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-go v0.0.6-mod.1.0.20261028022610-cb3f78f1915c
+replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-go v0.0.8-0.20261201173505-b6514f4dc63f
 
-replace github.com/metacubex/utls => github.com/Capricornus007/utls v1.8.8-0.20261023032810-2c28a526ca61
+replace github.com/metacubex/utls => github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449
 
-replace gvisor.dev/gvisor => github.com/Capricornus007/gvisor-awg v0.0.0-20261023032907-eaadebffb9ac
+replace gvisor.dev/gvisor => github.com/Capricornus007/gvisor-awg v0.0.0-20261124114402-15b687d7ccf7
 
-replace github.com/refraction-networking/utls => github.com/Capricornus007/utls v1.8.8-0.20261023032810-2c28a526ca61
+replace github.com/refraction-networking/utls => github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449

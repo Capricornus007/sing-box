@@ -19,6 +19,7 @@ import (
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	aTLS "github.com/sagernet/sing/common/tls"
+	wgTun "github.com/sagernet/wireguard-go/tun"
 )
 
 type tunnelSession struct {
@@ -350,14 +351,11 @@ func (t *Tunnel) reconnectAfterSessionLoss() {
 
 func (t *Tunnel) pumpToTunnel() {
 	batchSize := max(t.device.BatchSize(), 1)
-	offset := tun.PacketOffset
-	bufs := make([][]byte, batchSize)
-	sizes := make([]int, batchSize)
-	for i := range bufs {
-		bufs[i] = make([]byte, offset+int(t.options.MTU))
-	}
+	stride := wgTun.ReadPacketSpacing + int(t.options.MTU)
+	slab := make([]byte, wgTun.ReadPacketSpacing+batchSize*stride+wgTun.ReadPacketSpacing)
+	packets := make([]wgTun.ReadPacket, batchSize)
 	for t.ctx.Err() == nil {
-		count, err := t.device.Read(bufs, sizes, offset)
+		count, err := t.device.Read(slab, packets)
 		if err != nil {
 			if t.ctx.Err() == nil {
 				t.logger.ErrorContext(t.ctx, E.Cause(err, "read MASQUE device"))
@@ -373,13 +371,14 @@ func (t *Tunnel) pumpToTunnel() {
 			continue
 		}
 		for i := range count {
-			icmp, writeErr := session.ipConn.WritePacket(bufs[i][offset : offset+sizes[i]])
+			packet := packets[i]
+			icmp, writeErr := session.ipConn.WritePacket(slab[packet.Offset : packet.Offset+packet.Size])
 			if writeErr != nil {
 				t.handleSessionLoss(session, E.Cause(writeErr, "write MASQUE session"))
 				break
 			}
 			if len(icmp) > 0 {
-				_, _ = t.device.Write([][]byte{addPacketOffset(icmp)}, offset)
+				_, _ = t.device.Write([][]byte{addPacketOffset(icmp)}, tun.PacketOffset)
 			}
 		}
 	}

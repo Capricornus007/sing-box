@@ -128,25 +128,37 @@ func (w *systemDevice) File() *os.File {
 	return nil
 }
 
-func (w *systemDevice) Read(bufs [][]byte, sizes []int, offset int) (count int, err error) {
+func (w *systemDevice) Read(slab []byte, packets []wgTun.ReadPacket) (int, error) {
 	select {
 	case packet := <-w.flowPort.packetOutbound:
-		defer packet.Release()
-		sizes[0] = copy(bufs[0][offset:], packet.Bytes())
+		packets[0] = wgTun.ReadPacket{Offset: 0, Size: copy(slab, packet.Bytes())}
+		packet.Release()
 		return 1, nil
 	default:
 	}
-	if w.batchDevice != nil {
-		count, err = w.batchDevice.BatchRead(bufs, offset-tun.PacketOffset, sizes)
-	} else {
-		sizes[0], err = w.device.Read(bufs[0][offset-tun.PacketOffset:])
-		if err == nil {
-			count = 1
-		} else if errors.Is(err, tun.ErrTooManySegments) {
-			err = wgTun.ErrTooManySegments
+	if w.batchDevice == nil {
+		n, err := w.device.Read(slab[wgTun.ReadPacketSpacing-tun.PacketOffset : len(slab)-wgTun.ReadPacketSpacing])
+		if err != nil {
+			if errors.Is(err, tun.ErrTooManySegments) {
+				err = wgTun.ErrTooManySegments
+			}
+			return 0, err
 		}
+		packets[0] = wgTun.ReadPacket{Offset: wgTun.ReadPacketSpacing, Size: n - tun.PacketOffset}
+		return 1, nil
 	}
-	return
+	stride := wgTun.ReadPacketSpacing + int(w.options.MTU)
+	batchSize := min(len(packets), (len(slab)-wgTun.ReadPacketSpacing)/stride)
+	buffers := make([][]byte, batchSize)
+	sizes := make([]int, batchSize)
+	for i := range buffers {
+		buffers[i] = slab[i*stride : (i+1)*stride]
+	}
+	count, err := w.batchDevice.BatchRead(buffers, wgTun.ReadPacketSpacing, sizes)
+	for i := range count {
+		packets[i] = wgTun.ReadPacket{Offset: i*stride + wgTun.ReadPacketSpacing, Size: sizes[i]}
+	}
+	return count, err
 }
 
 func (w *systemDevice) Write(bufs [][]byte, offset int) (count int, err error) {

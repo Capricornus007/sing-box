@@ -15,7 +15,6 @@ import (
 	"github.com/sagernet/sing-tun"
 	"github.com/sagernet/sing-tun/ping"
 	"github.com/sagernet/sing/common"
-	"github.com/sagernet/sing/common/control"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	M "github.com/sagernet/sing/common/metadata"
@@ -63,9 +62,7 @@ func NewOutbound(ctx context.Context, _ adapter.Router, logger log.ContextLogger
 		splitPacket:   options.TCPSegmentation,
 	}
 	if defaultDialer, isDefaultDialer := common.Cast[*dialer.DefaultDialer](fragmentOutbound.dialer); isDefaultDialer {
-		fragmentOutbound.icmpPort = ping.NewPort(ctx, logger, func(destination netip.Addr) control.Func {
-			return defaultDialer.DialerForICMPDestination(destination).Control
-		}, 0)
+		fragmentOutbound.icmpPort = ping.NewPort(ctx, logger, defaultDialer.ICMPControl(), 0)
 	}
 	return fragmentOutbound, nil
 }
