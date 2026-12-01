@@ -9,7 +9,6 @@ import (
 	_ "unsafe"
 )
 
-
 //go:linkname runtimeBlockProfileInternal runtime.pprof_blockProfileInternal
 func runtimeBlockProfileInternal(p []blockProfileRecord) (n int, ok bool)
 
