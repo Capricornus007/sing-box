@@ -231,6 +231,7 @@ func realityAuthPrivateKey(keys *utls.KeySharePrivateKeys) *ecdh.PrivateKey {
 	}
 	return nil
 }
+
 func realityClientFallback(ctx context.Context, timeout time.Duration, uConn net.Conn, serverName string, fingerprint utls.ClientHelloID) {
 	if timeout > 0 {
 		var cancel context.CancelFunc
