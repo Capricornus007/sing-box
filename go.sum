@@ -43,8 +43,8 @@ github.com/Capricornus007/tailscale v0.0.0-20261202124401-e70ff6c76127 h1:NrBhhX
 github.com/Capricornus007/tailscale v0.0.0-20261202124401-e70ff6c76127/go.mod h1:1jEr3aXAsDGido7RR0rsXSdhq7qbzNvzs5ivyfYW0fw=
 github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449 h1:l2I0+9lChoVsHYKjIj2jb4MLs1w33aCHiPEWlzp3EhA=
 github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449/go.mod h1:Fq+U8ICIJgaM6Tpi9/n7kWYZjyld7zsO9xwbmoiKZ4I=
-github.com/Capricornus007/wireguard-go v0.0.8-0.20261201173505-b6514f4dc63f h1:uCqWr5IgZJEe60KYCVWy7oZP/cPF3W/HmLQpieT2f+o=
-github.com/Capricornus007/wireguard-go v0.0.8-0.20261201173505-b6514f4dc63f/go.mod h1:Imkq/EFsJpJmrSxNymWjSeIBYK/roFpew6Cx6d7klHk=
+github.com/Capricornus007/wireguard-go v0.0.8-0.20261202110058-8df522d84aa6 h1:9YbDcRLEpMdHfywMnlXo9CNlGzaFg0vG9U7OYAD4gis=
+github.com/Capricornus007/wireguard-go v0.0.8-0.20261202110058-8df522d84aa6/go.mod h1:mNhRuslZsICn9TkEFzCHvAknx28C2Z/iV5wkX1UMd0c=
 github.com/RyuaNerin/go-krypto v1.3.0 h1:smavTzSMAx8iuVlGb4pEwl9MD2qicqMzuXR2QWp2/Pg=
 github.com/RyuaNerin/go-krypto v1.3.0/go.mod h1:9R9TU936laAIqAmjcHo/LsaXYOZlymudOAxjaBf62UM=
 github.com/RyuaNerin/testingutil v0.1.0 h1:IYT6JL57RV3U2ml3dLHZsVtPOP6yNK7WUVdzzlpNrss=

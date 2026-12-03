@@ -249,7 +249,7 @@ replace github.com/sagernet/tailscale => github.com/Capricornus007/tailscale v0.
 
 replace github.com/sagernet/sing-vmess => github.com/Capricornus007/sing-vmess v0.0.0-20261202124127-272acf2cb23b
 
-replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-go v0.0.8-0.20261201173505-b6514f4dc63f
+replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-go v0.0.8-0.20261202110058-8df522d84aa6
 
 replace github.com/metacubex/utls => github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449
 
