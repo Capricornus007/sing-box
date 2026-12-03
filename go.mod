@@ -5,7 +5,7 @@ go 1.28
 require (
 	filippo.io/age v1.3.2
 	github.com/amnezia-vpn/amneziawg-go/v3 v3.1.20260828
-	github.com/andybalholm/brotli v1.2.6
+	github.com/andybalholm/brotli v1.3.0
 	github.com/andybalholm/cascadia v1.3.5
 	github.com/antchfx/htmlquery v1.3.7
 	github.com/antchfx/xpath v1.3.9
@@ -82,7 +82,7 @@ require (
 	go4.org/mem v0.0.0-20240501181205-ae6ca9944745
 	go4.org/netipx v0.0.0-20260823151212-3075585bcbeb
 	golang.org/x/crypto v0.59.1-0.20261123192653-4dc4fb521066
-	golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d
+	golang.org/x/exp v0.0.0-20261201173642-769317750722
 	golang.org/x/mod v0.43.1-0.20261112161916-2b553c8b61bf
 	golang.org/x/net v0.63.1-0.20261119175338-fd4c9ad54137
 	golang.org/x/sync v0.25.0
@@ -122,7 +122,7 @@ require (
 	github.com/ebitengine/purego v0.11.2 // indirect
 	github.com/florianl/go-nfqueue/v2 v2.1.0 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
-	github.com/fxamacker/cbor/v2 v2.9.6 // indirect
+	github.com/fxamacker/cbor/v2 v2.10.0 // indirect
 	github.com/gaissmai/bart v0.30.0 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.6 // indirect
 	github.com/go-json-experiment/json v1.27.2 // indirect
@@ -141,12 +141,12 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/hashicorp/yamux v0.1.3-0.20261012062701-98ba9c9ac60f // indirect
 	github.com/hdevalence/ed25519consensus v0.2.0 // indirect
-	github.com/huin/goupnp v1.3.0 // indirect
+	github.com/huin/goupnp v1.3.1 // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/invopop/jsonschema v0.14.0 // indirect
 	github.com/jackpal/go-nat-pmp v1.1.0 // indirect
 	github.com/kamstrup/intmap v0.5.2 // indirect
-	github.com/koron/go-ssdp v0.9.1 // indirect
+	github.com/koron/go-ssdp v0.9.2 // indirect
 	github.com/kr/fs v0.1.0 // indirect
 	github.com/libp2p/go-nat v1.0.1-0.20250821073202-01afc089f138 // indirect
 	github.com/libp2p/go-netroute v0.4.0 // indirect
@@ -199,7 +199,7 @@ require (
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/standard-webhooks/standard-webhooks/libraries v0.0.1 // indirect
 	github.com/tailscale/certstore v0.1.1-0.20260409135935-3638fb84b77d // indirect
-	github.com/tailscale/hujson v0.0.0-20260727124030-b80ff77dac4f // indirect
+	github.com/tailscale/hujson v0.0.0-20261128205455-cb690bbf4833 // indirect
 	github.com/tailscale/netlink v1.1.1-0.20240822203006-4d49adab4de7 // indirect
 	github.com/tailscale/peercred v0.0.0-20250107143737-35a0c7bd7edc // indirect
 	github.com/tailscale/web-client-prebuilt v0.0.0-20260917222731-e0ed2d0d0fea // indirect
@@ -221,8 +221,7 @@ require (
 	go.opentelemetry.io/otel/trace v1.47.0 // indirect
 	go.uber.org/multierr v1.11.0 // indirect
 	go.uber.org/zap/exp v0.3.0 // indirect
-	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/image v0.48.0 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	golang.zx2c4.com/wintun v0.0.0-20230126152724-0fa3db229ce2 // indirect
@@ -234,21 +233,21 @@ require (
 
 replace github.com/amnezia-vpn/amneziawg-go/v3 => github.com/Capricornus007/amneziawg-go/v3 v3.1.20261008-mod.5.0.20261201040409-f7f010278373
 
-replace github.com/sagernet/sing => github.com/Capricornus007/sing v0.9.5-0.20261201110200-cb399f4820bf
+replace github.com/sagernet/sing => github.com/Capricornus007/sing v0.0.0-20261202105718-6a92de7cb954
 
-replace github.com/sagernet/sing-snell => github.com/Capricornus007/sing-snell v0.0.0-20261201113614-a49c954db5b8
+replace github.com/sagernet/sing-snell => github.com/Capricornus007/sing-snell v0.0.0-20261201182454-878817e79de3
 
-replace github.com/sagernet/sing-tun => github.com/Capricornus007/sing-tun v0.9.7-0.20261201173505-10f190193c77
+replace github.com/sagernet/sing-tun => github.com/Capricornus007/sing-tun v0.0.0-20261202124916-b58cc9339499
 
-replace github.com/sagernet/quic-go => github.com/Capricornus007/quic-go v0.61.0-sing-box-mod.9.0.20261201042754-39537a1897e6
+replace github.com/sagernet/quic-go => github.com/Capricornus007/quic-go v0.0.0-20261202123905-3b56a5e96bf5
 
-replace github.com/sagernet/sing-quic => github.com/Capricornus007/sing-quic v0.7.1-0.20261201110240-d101fd655fda
+replace github.com/sagernet/sing-quic => github.com/Capricornus007/sing-quic v0.0.0-20261202124201-d817b6de4bd4
 
 replace github.com/sagernet/sing-mux => github.com/Capricornus007/sing-mux v0.3.7-0.20261201113555-9a452aa71dcb
 
-replace github.com/sagernet/tailscale => github.com/Capricornus007/tailscale v1.102.1-sing-box-1.14-mod.5.0.20261201110500-7165de687d6b
+replace github.com/sagernet/tailscale => github.com/Capricornus007/tailscale v0.0.0-20261202124401-e70ff6c76127
 
-replace github.com/sagernet/sing-vmess => github.com/Capricornus007/sing-vmess v0.2.9-0.20261201110220-7c66b60db535
+replace github.com/sagernet/sing-vmess => github.com/Capricornus007/sing-vmess v0.0.0-20261202124127-272acf2cb23b
 
 replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-go v0.0.8-0.20261201173505-b6514f4dc63f
 
