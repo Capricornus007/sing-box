@@ -23,8 +23,8 @@ github.com/Azure/azure-sdk-for-go/sdk/internal v1.12.0/go.mod h1:7dCRMLwisfRH3dB
 github.com/BurntSushi/toml v0.3.1/go.mod h1:xHWCNGjB5oqiDr8zfno3MHue2Ht5sIBksp03qcyfWMU=
 github.com/Capricornus007/amneziawg-go/v3 v3.1.20261008-mod.5.0.20261201040409-f7f010278373 h1:ydDLXwKZvRsfZwflzUZzg6ez9Pgc6esErTnwd9t3Nx0=
 github.com/Capricornus007/amneziawg-go/v3 v3.1.20261008-mod.5.0.20261201040409-f7f010278373/go.mod h1:d64r8bX29FtxE+gxkQL8zIg6SGNIIGyojDXxbnw4iHM=
-github.com/Capricornus007/gvisor-awg v0.0.0-20261124114402-15b687d7ccf7 h1:wnGJqSp+POwdDr6cWvpPn5f3YTSHXWySaXsrct2c3lI=
-github.com/Capricornus007/gvisor-awg v0.0.0-20261124114402-15b687d7ccf7/go.mod h1:0xiQP98nkS03DjuW3V51xOdZx7+BCPUldfANp4Ja5ug=
+github.com/Capricornus007/gvisor-awg v0.0.0-20261202110858-0f39ac2aa597 h1:d/gEhe+vqNjN7Sf/MA8jyXhhmxKKZc2KMZE9KCDrvLQ=
+github.com/Capricornus007/gvisor-awg v0.0.0-20261202110858-0f39ac2aa597/go.mod h1:FYawFAMx8tCPjNlpsfEhxNN0V+t9X82TZVLcSpWzeu4=
 github.com/Capricornus007/quic-go v0.0.0-20261202123905-3b56a5e96bf5 h1:9Iej9pn0AkPQ71gOCJjIPE4lcHOB0C6YOqGBkFrU1uA=
 github.com/Capricornus007/quic-go v0.0.0-20261202123905-3b56a5e96bf5/go.mod h1:IyMBIM7u3duFsOj78RGyGXLp5+4DBo3/UyEt0vN/Etw=
 github.com/Capricornus007/sing v0.0.0-20261202105718-6a92de7cb954 h1:TXNpRZudbhgpSH1CGUcheG7t0TXCNz1FrceEi2jRLjA=

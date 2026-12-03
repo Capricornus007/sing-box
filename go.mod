@@ -253,6 +253,6 @@ replace github.com/sagernet/wireguard-go => github.com/Capricornus007/wireguard-
 
 replace github.com/metacubex/utls => github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449
 
-replace gvisor.dev/gvisor => github.com/Capricornus007/gvisor-awg v0.0.0-20261124114402-15b687d7ccf7
+replace gvisor.dev/gvisor => github.com/Capricornus007/gvisor-awg v0.0.0-20261202110858-0f39ac2aa597
 
 replace github.com/refraction-networking/utls => github.com/Capricornus007/utls v1.8.8-0.20261201123526-f33dc7be4449
